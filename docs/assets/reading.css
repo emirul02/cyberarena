@@ -1,0 +1,64 @@
+.case,.reading{padding-top:clamp(46px,6vw,94px);padding-bottom:6rem}
+.case{max-width:840px}
+.case h1{font-size:clamp(3.8rem,7.2vw,5.8rem)}
+.case .summary{font-size:1rem;margin-top:10px}
+.case .reader,.guidelayout{border-top:1px solid var(--line);padding-top:43px;margin-top:40px}
+.reader h2{font-size:clamp(1.7rem,3.1vw,2.25rem);letter-spacing:-.045em;margin:1.5em 0 .62em}
+.reader h3{font-size:1.35rem;line-height:1.28;margin:1.65em 0 .7em}
+.reader h2:first-child{margin-top:0}
+.reader h2,.reader h3{scroll-margin-top:32px}
+.manual h2:not(:first-child){border-top:1px solid var(--line);padding-top:36px}
+.reader p:not(.source),.reader li{font-size:1.065rem;line-height:1.8;letter-spacing:-.009em;color:#bfd0df;overflow-wrap:anywhere}
+.reader p:not(:first-child){margin-top:.86em}
+.reader strong{color:var(--paper)}
+.reader .source{margin-top:2rem;border-left:2px solid var(--accent);padding-left:14px}
+.reader .study-illustration{margin-block:27px;border-radius:14px}
+.reader a:not(.btn){color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#337872}
+.reader a:not(.btn):hover{text-decoration-color:var(--accent)}
+.guide-header h1{font-size:clamp(3rem,5.5vw,4.6rem);letter-spacing:-.064em;margin:.18em 0 .35em}
+.guide-header .summary{max-width:49rem}
+.guidelayout{display:grid;grid-template-columns:minmax(180px,250px) minmax(0,1fr);gap:5vw}
+.contents{position:sticky;top:calc(var(--head) + 30px);align-self:start;max-height:calc(100svh - var(--head) - 48px);overflow:auto;scrollbar-width:thin}
+.contents summary{cursor:pointer;font-weight:700}
+.contents nav{display:grid;margin-top:16px}
+.contents a{color:var(--secondary);padding:9px 16px;font-size:.92rem;border-left:1px solid #283d4e;line-height:1.5}
+.contents a[aria-current],.contents a:hover{color:var(--accent);border-color:var(--accent);background:#0c262e}
+.manual{min-width:0;max-width:810px}
+.manual pre{background:#0a1c29;border:1px solid var(--line);border-left:3px solid var(--accent);padding:19px 20px;border-radius:7px;margin-top:20px;overflow-x:auto}
+.manual pre code{display:block;line-height:1.8;font-size:.91rem;font-family:var(--mono);color:#c9ede8}
+.manual p code,.manual li code,.manual td code{color:#92ded8;font-size:.9em}
+.manual blockquote{background:#102732;border-radius:6px;padding:14px 23px;margin:22px 0}
+.manual blockquote p{font-size:.98rem!important}
+.manual ol,.manual ul{padding:0 0 0 22px;margin:14px 0}
+.manual li{padding-left:5px;margin-top:10px}
+.manual li::marker{color:var(--accent);font:400 .98rem var(--mono)}
+.manual table{border-collapse:collapse;width:100%;margin:20px 0}
+.manual th,.manual td{padding:13px 16px;border-bottom:1px solid #20323f;text-align:left;vertical-align:top;min-width:108px}
+.manual th{font:700 1.03rem/1.4 var(--display);background:#102837}
+.manual td{color:#baccdb;font-size:.965rem}
+.manual tr:nth-child(even){background:#091520}
+.manual .table-wrap{max-width:100%;overflow-x:auto}
+.manual .refs,.manual .refs em{color:#94aabf!important;font-size:.905rem!important}
+@media(max-width:900px){
+  .guidelayout{grid-template-columns:minmax(0,1fr);gap:35px;padding-top:24px;margin-top:25px}
+  .contents{position:static;max-height:none;padding:15px;background:#0c1a29;border-radius:8px}
+  .reader p:not(.source),.reader li{font-size:1rem}
+  .manual table{width:100%;table-layout:fixed}
+  .manual th,.manual td{min-width:0;font-size:.9rem;padding:12px 9px;overflow-wrap:anywhere}
+  .manual th{font-size:.96rem}
+  .reader .actions{justify-content:flex-start}
+}
+@media(max-width:500px){
+  .manual table,.manual tbody,.manual tr,.manual td{display:block}
+  .manual thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+  .manual tr{border:1px solid #253949;border-radius:7px;margin:12px 0}
+  .manual td{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:10px 14px;font-size:.953rem}
+  .manual td::before{content:attr(data-label);font:400 .799rem/1.6 var(--mono);color:#6bccbf}
+  .manual td:last-child{border:none}
+  .manual td:has(a),.manual td:has(code){display:block}
+  .manual td::before{display:block}
+  .manual pre{padding:14px;font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere}
+  .manual pre code{font-size:.83rem}
+  .case h1{font-size:15.1vw}
+  .case .subtitle{font-size:1.4rem}
+}

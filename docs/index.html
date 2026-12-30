@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030b14">
+<meta name="author" content="Emirul Iskandar">
+<meta name="description" content="Explore CyberArena, Emirul Iskandar’s final-year project at UniKL MIIT. A virtual office where students tested network and endpoint defences using pfSense, Suricata and Wazuh.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CyberArena — Emirul Iskandar">
+<meta property="og:description" content="An on-premises cyber range built on one university server. Explore the architecture, exercises and results.">
+<meta property="og:image" content="assets/range.png">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/SpaceGrotesk_700Bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/Inter_400Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/main.js" defer></script>
+<title>CyberArena — Emirul Iskandar</title>
+<link rel="preload" as="image" href="assets/range.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap header-inner">
+    <a class="identity" href="#overview" aria-label="Emirul Iskandar, CyberArena home"><img src="assets/mark.svg" alt="" width="36" height="36">Emirul Iskandar</a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="#overview" aria-current="location">Overview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#exercises">Exercises</a>
+      <a href="#results">Results</a>
+    </nav>
+    <div class="head-actions">
+      <a class="btn btn-small" href="guide.html"><svg aria-hidden="true" focusable="false" class="ico i-book" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-3.2-2.3-6.4-2.6-10-1v15c3.6-1.6 6.8-1.3 10 1 3.2-2.3 6.4-2.6 10-1V4c-3.6-1.6-6.8-1.3-10 1Z"/><path d="M12 5v15"/></svg> Setup guide</a>
+      <button class="menu" aria-label="Open navigation" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" focusable="false" class="ico i-menu" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg><svg aria-hidden="true" focusable="false" class="ico i-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="opening" id="overview" aria-labelledby="project-name">
+    <div class="wrap hero">
+      <div class="lead">
+        <p class="eyebrow hero-meta">Final-year project <span>/</span> UniKL MIIT <span>/</span> 2024</p>
+        <h1 id="project-name">Cyber<span>Arena</span></h1>
+        <p class="subtitle">On-premises cyber range</p>
+        <p class="lede">I built an isolated virtual office where students used Wazuh, Suricata and pfSense to investigate security alerts and test their defences.</p>
+        <div class="actions">
+          <a href="#architecture" class="btn primary"><svg aria-hidden="true" focusable="false" class="ico i-network" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M12 8v4m-7 4v-4h14v4"/></svg> Explore the lab</a>
+          <a href="case-study.html" class="btn"><svg aria-hidden="true" focusable="false" class="ico i-doc" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L13.5 2Z"/><path d="M13 2v7h7M8 13h8M8 17h6"/></svg> View case study</a>
+        </div>
+      </div>
+      <div class="hero-art"><img fetchpriority="high" src="assets/range.png" alt="Illustration of a protected network connecting a monitoring workstation, servers and switches." width="1536" height="1024"></div>
+    </div>
+    <div class="stat-band">
+      <dl class="wrap metrics" aria-label="Project highlights">
+        <div><dt><svg aria-hidden="true" focusable="false" class="ico i-exercise" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 1v5M1 12h5m12 0h5M12 18v5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>Training exercises</dt><dd>2</dd></div>
+        <div><dt><svg aria-hidden="true" focusable="false" class="ico i-shield" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.4 1.8 5.4 3 8.5 3.5v6.1c0 5.3-4.4 9.1-8.5 10.4-4.1-1.3-8.5-5.1-8.5-10.4V5.5C6.6 5 9.6 3.8 12 2Z"/><path d="m8.5 12 2.3 2.3 4.9-5.1"/></svg>Checks passed</dt><dd>4<span>/</span>4</dd></div>
+        <div><dt><svg aria-hidden="true" focusable="false" class="ico i-people" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.8"/><path d="M1.6 20.5v-1a5 5 0 0 1 5-5h4.8a5 5 0 0 1 5 5v1M16 4.5a3.65 3.65 0 0 1 0 7.1m2.5 3a5 5 0 0 1 3.9 4.9v1"/></svg>Student participants</dt><dd>14</dd></div>
+        <div><dt aria-label="Students who rated their learning experience 4 or 5 out of 5"><svg aria-hidden="true" focusable="false" class="ico i-star" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2.3 3.02 6.15 6.8.98-4.92 4.79 1.15 6.76L12 17.8l-6.05 3.18 1.15-6.76-4.92-4.79 6.8-.98L12 2.3Z"/></svg>Rated 4/5 or higher</dt><dd>78.6<span>%</span></dd></div>
+      </dl>
+    </div>
+  </section>
+  <section class="block architecture wrap" id="architecture" aria-labelledby="arch-title">
+    <p class="eyebrow">Architecture</p>
+    <h2 id="arch-title">Inside the lab</h2>
+    <p class="summary">One university server hosted the virtual office and its security tools. A separate cloud portal guided students through the exercises.</p>
+    <div class="inspector">
+      <div class="diagram">
+        <div class="shelf">
+          <button class="node slim" data-asset="esxi" aria-controls="details" aria-pressed="false"><svg aria-hidden="true" focusable="false" class="ico i-layers" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5m-20 5 10 5 10-5"/></svg> VMware ESXi</button>
+          <span class="tiny">On premises</span>
+        </div>
+        <div class="network">
+          <button class="node router" data-asset="pfsense" aria-pressed="true" aria-controls="details"><svg aria-hidden="true" focusable="false" class="ico i-firewall" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9.3h20M2 14.7h20M7 4v5m10-5v5m-5 .6v4.9M7 15v5m10-5v5"/></svg> pfSense</button>
+          <div class="traces" aria-hidden="true"><i></i></div>
+          <div class="vlan-list">
+            <button class="node" data-asset="office" aria-pressed="false" aria-controls="details"><svg aria-hidden="true" focusable="false" class="ico i-office" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="20" height="13.5" rx="2"/><path d="M12 17v3.5M7 20.5h10M2 13.6h20"/></svg><strong>Office</strong><span>VLAN 20</span></button>
+            <button class="node" data-asset="suricata" aria-pressed="false" aria-controls="details"><svg aria-hidden="true" focusable="false" class="ico i-pulse" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12h5l3.5-9 4.5 18 3.25-9h4.75"/></svg><strong>Suricata</strong><span>VLAN 30</span></button>
+            <button class="node" data-asset="wazuh" aria-pressed="false" aria-controls="details"><svg aria-hidden="true" focusable="false" class="ico i-monitor" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 2 5 2.8 8.5 3.5v6c0 5.6-4.7 9.2-8.5 10.5-3.8-1.3-8.5-4.9-8.5-10.5v-6C7 4.8 9 4 12 2Z"/><path d="m7.5 12 2-1 1.7 2.7 2.3-5.2 1.6 3H17"/></svg><strong>Wazuh</strong><span>VLAN 40</span></button>
+          </div>
+        </div>
+        <div class="shelf cloud">
+          <button class="node slim" data-asset="ctfd" aria-controls="details" aria-pressed="false"><svg aria-hidden="true" focusable="false" class="ico i-cloud" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h11.1a4.9 4.9 0 0 0 .7-9.7 7 7 0 0 0-13.6 1A4.52 4.52 0 0 0 7 19Z"/></svg> CTFd</button>
+          <span class="tiny">DigitalOcean</span>
+        </div>
+      </div>
+      <div class="detail" id="details" aria-live="polite" aria-atomic="true">
+        <p class="tiny highlight" data-field="type">Virtual firewall</p>
+        <h3 data-field="title">pfSense CE</h3>
+        <p data-field="role">I used pfSense to route traffic between the three lab networks and assign IP addresses through DHCP.</p>
+        <p data-field="example">During the traffic exercise, students enabled a firewall rule here and watched throughput return to normal on the Windows desktop.</p>
+        <a class="textlink" id="learn" href="guide.html#pfsense-routing-and-firewall-policy"><svg aria-hidden="true" focusable="false" class="ico i-book" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-3.2-2.3-6.4-2.6-10-1v15c3.6-1.6 6.8-1.3 10 1 3.2-2.3 6.4-2.6 10-1V4c-3.6-1.6-6.8-1.3-10 1Z"/><path d="M12 5v15"/></svg> <span>pfSense setup</span></a>
+      </div>
+    </div>
+    <p class="hint">Select a component to see its role and configuration.</p>
+  </section>
+  <section class="block activities" id="exercises" aria-labelledby="exercise-title">
+    <div class="wrap">
+      <p class="eyebrow">Exercises</p>
+      <h2 id="exercise-title">Detection and response</h2>
+      <p class="summary">Students used the evidence in each alert to decide where to act. They then checked the logs or network activity to see whether the action worked.</p>
+      <div class="switcher" role="tablist" aria-label="Exercises">
+        <button type="button" id="tab-traffic" role="tab" aria-selected="true" aria-controls="traffic"><svg aria-hidden="true" focusable="false" class="ico i-wave" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2m2-5v10m4-14v18m4-13v8m4-11v14m4-9v4"/></svg> Traffic flood</button>
+        <button type="button" id="tab-ssh" role="tab" aria-selected="false" aria-controls="signins" tabindex="-1"><svg aria-hidden="true" focusable="false" class="ico i-terminal" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="20" height="17" rx="2"/><path d="m6 8 4 4-4 4m6-1h6"/></svg> SSH sign-ins</button>
+      </div>
+      <article class="lab-test" id="traffic" role="tabpanel" aria-labelledby="tab-traffic">
+        <div class="scenario">
+          <h3>Protecting a web server</h3>
+          <p>Traffic surged on the Windows PC hosting the lab website. Students compared the Ethernet graph in Task Manager with packets in Wireshark and a Wazuh alert.</p>
+          <p>They enabled the prepared pfSense rule and checked the same graph again. Traffic dropped back to its normal range.</p>
+          <a class="textlink" href="guide.html#network-detection-and-response"><svg aria-hidden="true" focusable="false" class="ico i-book" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-3.2-2.3-6.4-2.6-10-1v15c3.6-1.6 6.8-1.3 10 1 3.2-2.3 6.4-2.6 10-1V4c-3.6-1.6-6.8-1.3-10 1Z"/><path d="M12 5v15"/></svg> Network checks</a>
+        </div>
+        <div class="evidence">
+          <div class="evidence-title"><span>Network evidence</span><span class="tiny">2 of 2 passed</span></div>
+          <div class="result-row"><svg aria-hidden="true" focusable="false" class="ico i-check" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8 5.5-6"/></svg><div><h4>Detection</h4><p>Wazuh showed a possible denial-of-service alert as inbound traffic rose.</p><code>Wazuh rule 86601</code></div></div>
+          <div class="result-row"><svg aria-hidden="true" focusable="false" class="ico i-check" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8 5.5-6"/></svg><div><h4>Response</h4><p>Ethernet activity returned to its normal range after students enabled the firewall rule.</p><code>pfSense · Network block</code></div></div>
+        </div>
+      </article>
+      <article class="lab-test" id="signins" role="tabpanel" aria-labelledby="tab-ssh" hidden>
+        <div class="scenario">
+          <h3>Investigating failed logins</h3>
+          <p>Students traced a series of failed SSH sign-ins to the Ubuntu endpoint. The timestamps matter here because a single unknown username could trigger rule 5710.</p>
+          <p>Wazuh Active Response instructed that endpoint to block the source for 180 seconds. Students checked the response log for confirmation.</p>
+          <a class="textlink" href="guide.html#ssh-alerts-and-active-response"><svg aria-hidden="true" focusable="false" class="ico i-book" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-3.2-2.3-6.4-2.6-10-1v15c3.6-1.6 6.8-1.3 10 1 3.2-2.3 6.4-2.6 10-1V4c-3.6-1.6-6.8-1.3-10 1Z"/><path d="M12 5v15"/></svg> SSH response settings</a>
+        </div>
+        <div class="evidence">
+          <div class="evidence-title"><span>Endpoint evidence</span><span class="tiny">2 of 2 passed</span></div>
+          <div class="result-row"><svg aria-hidden="true" focusable="false" class="ico i-check" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8 5.5-6"/></svg><div><h4>Detection</h4><p>Wazuh recorded authentication failures on the Ubuntu host.</p><code>Wazuh rule 5710</code></div></div>
+          <div class="result-row"><svg aria-hidden="true" focusable="false" class="ico i-check" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8 5.5-6"/></svg><div><h4>Response</h4><p>The response log confirmed that the local firewall blocked the source.</p><code>Wazuh rule 651 · 180s timeout</code></div></div>
+        </div>
+      </article>
+      <p class="source">2024 project report, Table 5.1, pp. 85–86</p>
+    </div>
+  </section>
+  <section class="block wrap outcomes" id="results" aria-labelledby="results-title">
+    <div>
+      <p class="eyebrow">Results</p>
+      <h2 id="results-title">Student feedback</h2>
+      <p class="summary">Eleven of the 14 students rated their learning experience 4 or 5 out of 5. Ten gave the same ratings for how much they felt they had learned. Five participants came to the lab with no prior cybersecurity experience.</p>
+      <p class="summary">Students asked for clearer instructions and harder questions. For a future session, I’d add a guided first exercise and automate resets between groups.</p>
+    </div>
+    <figure class="ratings">
+      <figcaption>Overall learning experience</figcaption>
+      <div class="bar"><span>5 out of 5</span><i style="--score:83.333%"></i><b>5</b></div>
+      <div class="bar"><span>4 out of 5</span><i style="--score:100%"></i><b>6</b></div>
+      <div class="bar"><span>3 out of 5</span><i style="--score:50%"></i><b>3</b></div>
+      <div class="bar"><span>2 out of 5</span><i style="--score:0%"></i><b>0</b></div>
+      <div class="bar"><span>1 out of 5</span><i style="--score:0%"></i><b>0</b></div>
+      <p class="source">14 responses · 2024 project report, pp. 87–89</p>
+    </figure>
+  </section>
+  <section class="wrap resources" aria-labelledby="files-heading">
+    <h2 id="files-heading">Project files</h2>
+    <div class="file-list">
+      <a href="documents/CyberArena_Case_Study.pdf" download><svg aria-hidden="true" focusable="false" class="ico i-doc" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L13.5 2Z"/><path d="M13 2v7h7M8 13h8M8 17h6"/></svg><span>Case study<small>PDF · 1 page</small></span></a>
+      <a href="documents/CyberArena_Configuration_Guide.pdf" download><svg aria-hidden="true" focusable="false" class="ico i-book" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-3.2-2.3-6.4-2.6-10-1v15c3.6-1.6 6.8-1.3 10 1 3.2-2.3 6.4-2.6 10-1V4c-3.6-1.6-6.8-1.3-10 1Z"/><path d="M12 5v15"/></svg><span>Configuration guide<small>PDF · 10 pages</small></span></a>
+      <a href="documents/CyberArena_GitHub.zip" download><svg aria-hidden="true" focusable="false" class="ico i-archive" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v11H3zM2 4h20v5H2zM9 13h6"/></svg><span>Documentation package<small>ZIP · PDFs, Markdown and diagram</small></span></a>
+    </div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="wrap footerline">
+    <a href="#overview" class="identity"><img src="assets/mark.svg" width="30" height="30" alt="">Emirul Iskandar</a>
+    <p>Computer System Security <span>·</span> UniKL MIIT <span>·</span> 2024</p>
+    <a href="#overview" class="back">Back to top</a>
+  </div>
+</footer>
+</body>
+</html>

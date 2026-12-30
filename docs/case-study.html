@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030b14">
+<meta name="author" content="Emirul Iskandar">
+<meta name="description" content="Explore CyberArena, Emirul Iskandar’s final-year project at UniKL MIIT. A virtual office where students tested network and endpoint defences using pfSense, Suricata and Wazuh.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CyberArena — Emirul Iskandar">
+<meta property="og:description" content="An on-premises cyber range built on one university server. Explore the architecture, exercises and results.">
+<meta property="og:image" content="assets/range.png">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/SpaceGrotesk_700Bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/Inter_400Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/main.js" defer></script>
+<title>Case study — CyberArena</title><link href="assets/reading.css" rel="stylesheet"></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap header-inner">
+    <a class="identity" href="index.html#overview" aria-label="Emirul Iskandar, CyberArena home"><img src="assets/mark.svg" alt="" width="36" height="36">Emirul Iskandar</a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html#overview">Overview</a>
+      <a href="index.html#architecture">Architecture</a>
+      <a href="index.html#exercises">Exercises</a>
+      <a href="index.html#results">Results</a>
+    </nav>
+    <div class="head-actions">
+      <a class="btn btn-small" href="guide.html"><svg aria-hidden="true" focusable="false" class="ico i-book" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-3.2-2.3-6.4-2.6-10-1v15c3.6-1.6 6.8-1.3 10 1 3.2-2.3 6.4-2.6 10-1V4c-3.6-1.6-6.8-1.3-10 1Z"/><path d="M12 5v15"/></svg> Setup guide</a>
+      <button class="menu" aria-label="Open navigation" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" focusable="false" class="ico i-menu" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg><svg aria-hidden="true" focusable="false" class="ico i-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" class="case wrap">
+  <p class="eyebrow">Case study</p>
+  <h1>Cyber<span>Arena</span></h1>
+  <p class="subtitle">On-premises cyber range</p>
+  <p class="summary">Emirul Iskandar · UniKL MIIT · 2024</p>
+  <article class="reader">
+    <h2>The brief</h2>
+    <p>How can a student tell whether a defensive action worked? I built CyberArena so students could see the same incident from a desktop, a network sensor and the central monitoring dashboard.</p>
+    <h2>One server, three networks</h2>
+    <p>I built a virtual office on one university server with VMware ESXi. The office systems, Suricata sensor and Wazuh monitoring stack occupied separate VLANs. I used pfSense to route and filter traffic between them.</p>
+    <img class="study-illustration" width="2000" height="719" src="assets/architecture.png" alt="Windows and Ubuntu host logs and Suricata alerts feed Wazuh on the ESXi host. A separate cloud portal runs CTFd.">
+    <p>On a separate DigitalOcean server, CTFd guided students through the exercises. Each correct answer unlocked the next part of an investigation.</p>
+    <h2>What the students tested</h2>
+    <p><strong>Network response.</strong> Students compared a traffic spike with Wazuh alerts and packet evidence. After enabling the prepared pfSense rule, they checked the Windows desktop and saw network activity return to normal.</p>
+    <p><strong>Endpoint response.</strong> Students investigated failed SSH sign-ins on Ubuntu. The Wazuh agent applied a local firewall block for 180 seconds. The response log confirmed the action.</p>
+    <h2>What I learned</h2>
+    <p>All four functional checks passed. Of the 14 students who took part in user acceptance testing, 11 rated the overall learning experience 4 or 5 out of 5. Ten rated their perceived knowledge improvement in the same range.</p>
+    <p>The feedback pointed to clearer instructions for first-time users and more challenging questions for experienced students. I would also automate resets so every group starts from the same configuration.</p>
+    <p class="source">Source · 2024 final-year project, Universiti Kuala Lumpur. Table 5.1, pp. 85–86 and Figures 5.9–5.11, pp. 87–89.</p>
+    <div class="actions"><a class="btn primary" href="documents/CyberArena_Case_Study.pdf" download><svg aria-hidden="true" focusable="false" class="ico i-doc" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L13.5 2Z"/><path d="M13 2v7h7M8 13h8M8 17h6"/></svg> Save PDF</a><a class="btn" href="guide.html"><svg aria-hidden="true" focusable="false" class="ico i-book" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-3.2-2.3-6.4-2.6-10-1v15c3.6-1.6 6.8-1.3 10 1 3.2-2.3 6.4-2.6 10-1V4c-3.6-1.6-6.8-1.3-10 1Z"/><path d="M12 5v15"/></svg> Setup guide</a></div>
+  </article>
+</main>
+<footer class="footer">
+  <div class="wrap footerline">
+    <a href="index.html#overview" class="identity"><img src="assets/mark.svg" width="30" height="30" alt="">Emirul Iskandar</a>
+    <p>Computer System Security <span>·</span> UniKL MIIT <span>·</span> 2024</p>
+    <a href="#main" class="back">Back to top</a>
+  </div>
+</footer></body></html>

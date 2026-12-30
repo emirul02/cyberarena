@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#030b14">
+<meta name="author" content="Emirul Iskandar">
+<meta name="description" content="Explore CyberArena, Emirul Iskandar’s final-year project at UniKL MIIT. A virtual office where students tested network and endpoint defences using pfSense, Suricata and Wazuh.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CyberArena — Emirul Iskandar">
+<meta property="og:description" content="An on-premises cyber range built on one university server. Explore the architecture, exercises and results.">
+<meta property="og:image" content="assets/range.png">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/SpaceGrotesk_700Bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/Inter_400Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/main.js" defer></script>
+<title>Setup guide — CyberArena</title>
+<link href="assets/reading.css" rel="stylesheet"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap header-inner">
+    <a class="identity" href="index.html#overview" aria-label="Emirul Iskandar, CyberArena home"><img src="assets/mark.svg" alt="" width="36" height="36">Emirul Iskandar</a>
+    <nav class="nav" id="nav" aria-label="Main">
+      <a href="index.html#overview">Overview</a>
+      <a href="index.html#architecture">Architecture</a>
+      <a href="index.html#exercises">Exercises</a>
+      <a href="index.html#results">Results</a>
+    </nav>
+    <div class="head-actions">
+      <a class="btn btn-small" href="documents/CyberArena_Configuration_Guide.pdf" download><svg aria-hidden="true" focusable="false" class="ico i-doc" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L13.5 2Z"/><path d="M13 2v7h7M8 13h8M8 17h6"/></svg> Save PDF</a>
+      <button class="menu" aria-label="Open navigation" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" focusable="false" class="ico i-menu" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg><svg aria-hidden="true" focusable="false" class="ico i-close" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    </div>
+  </div>
+</header>
+<main class="wrap reading" id="main">
+  <header class="guide-header">
+    <p class="eyebrow">CyberArena</p>
+    <h1>Setup guide</h1>
+    <p class="summary">Build the virtual office, connect the monitoring tools and check the defensive controls. These steps use example addresses and harmless tests. Version numbers refer to my 2024 build. For a new lab, choose supported releases and check each vendor’s installation notes.</p>
+  </header>
+  <div class="guidelayout">
+    <details class="contents" open><summary>Guide contents</summary><nav aria-label="Guide contents"><a href="#vmware-esxi-and-vlans">VMware ESXi and VLANs</a><a href="#pfsense-routing-and-firewall-policy">pfSense firewall</a><a href="#windows-and-ubuntu-endpoints">Windows and Ubuntu</a><a href="#docker-and-wazuh">Docker and Wazuh</a><a href="#suricata-and-wazuh-integration">Suricata integration</a><a href="#network-detection-and-response">Network checks</a><a href="#ssh-alerts-and-active-response">SSH response</a><a href="#training-tools-and-ctfd">CTFd training portal</a><a href="#test-results-and-tool-selection">Test results</a></nav></details>
+    <article class="reader manual">
+      <h2 id="vmware-esxi-and-vlans">VMware ESXi and VLANs</h2>
+<p>I installed VMware ESXi on one physical server. Table 3.1 specifies ESXi 8.0. Each virtual machine joined a network through its adapter’s port group.</p>
+<h3 id="prepare-the-host">Prepare the host</h3>
+<ol type="1">
+<li>Use a dedicated server with hardware virtualisation enabled. Verify its network and storage controllers against the ESXi release you plan to install. Back up existing data before selecting an installation disk.</li>
+<li>Write the official ESXi installer ISO to a spare USB drive with Rufus. Verify the destination drive, boot the server from that USB drive and select the intended ESXi system disk.</li>
+<li>Set up a management address, DNS and time synchronisation. Sign in to the ESXi Host Client from a trusted administrative workstation. Confirm the datastore and physical uplinks are visible.</li>
+<li>In <strong>Networking → Port groups</strong>, create a group for each lab VLAN. The project used <code>vSwitch0</code>. For a rebuild, keep the exercise networks on an isolated virtual switch and restrict access to the management network.</li>
+</ol>
+<h3 id="map-the-virtual-adapters">Map the virtual adapters</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Network</th>
+<th>Original role</th>
+<th>Configuration for a rebuild</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Network">VLAN 20</td>
+<td data-label="Original role">Office network</td>
+<td data-label="Configuration for a rebuild">Attach the domain controller, both Windows clients and the Ubuntu endpoint.</td>
+</tr>
+<tr class="even">
+<td data-label="Network">VLAN 30</td>
+<td data-label="Original role">Suricata</td>
+<td data-label="Configuration for a rebuild">Connect the sensor management adapter. Give its capture adapter a separate copy of the traffic to inspect.</td>
+</tr>
+<tr class="odd">
+<td data-label="Network">VLAN 40</td>
+<td data-label="Original role">Wazuh</td>
+<td data-label="Configuration for a rebuild">Attach the Ubuntu VM that hosts the manager, indexer and dashboard.</td>
+</tr>
+<tr class="even">
+<td data-label="Network">VLAN 50</td>
+<td data-label="Original role">Guacamole label</td>
+<td data-label="Configuration for a rebuild">Figure 4.6 labels this interface. Figure 4.8 shows no attached VM. Leave it unused unless you deploy a gateway.</td>
+</tr>
+</tbody>
+</table>
+</div><p>The report shows a group tagged <code>4095</code> on the standard switch. This setting passes VLAN tags to a guest. In the rebuild below, pfSense uses one virtual adapter per lab network. Assign each ordinary guest to its own VLAN-specific group and keep any trunk restricted to infrastructure that requires it.</p>
+<h3 id="check-the-build">Check the build</h3>
+<p>Verify each VM’s adapter, port group and subnet. Table 3.2 lists 8 GB of RAM and 50 GB of storage for Wazuh, and two CPU cores and 4 GB of RAM for Suricata. Check the requirements of your selected releases before allocating resources.</p>
+<blockquote>
+<p>The hardware tables describe a GIGABYTE R161-340 series server with 16 Xeon Silver 4208 cores. Table 3.1 lists 1 TB of storage and Table 4.1 lists 2 TB. Both show 32 GB of RAM. The budget includes two extra 32 GB modules, but the final installed capacity is unconfirmed.</p>
+</blockquote>
+<p class="refs"><em>Report references · Tables 3.1–3.3, pp. 39–45 and 59. Table 4.1 and Figures 4.3–4.8, pp. 62–67.</em></p>
+<p class="refs">Further reading · <a href="https://docs.netgate.com/pfsense/en/latest/recipes/virtualize-esxi.html" target="_blank" rel="noopener noreferrer">Netgate ESXi deployment</a> · <a href="https://knowledge.broadcom.com/external/article?legacyId=2113783" target="_blank" rel="noopener noreferrer">Broadcom VLAN tagging</a></p>
+<h2 id="pfsense-routing-and-firewall-policy">pfSense routing and firewall policy</h2>
+<p>The project used pfSense CE 2.7.0 as a virtual router, firewall and DHCP server. The following plan keeps the project’s VLAN roles and uses substitute addresses for the walkthrough.</p>
+<h3 id="assign-the-interfaces">Assign the interfaces</h3>
+<ol type="1">
+<li>Install pfSense in a VM. Use a management LAN, an isolated or controlled WAN and one virtual adapter per lab port group. Match each adapter’s MAC address in ESXi to the interface in the pfSense console.</li>
+<li>In <strong>Interfaces → Assignments</strong>, enable and label each optional lab interface. Apply the static gateways below. Restrict administration to the management network and keep console access available.</li>
+<li>For the web check, put a test client on a separate isolated interface. One example is client <code>10.77.60.10/24</code> with gateway <code>10.77.60.1</code>. This additional segment lets a normal page request traverse the firewall.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Example network</th>
+<th>pfSense gateway</th>
+<th>Fixed lab systems</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Example network">Office · VLAN 20</td>
+<td data-label="pfSense gateway"><code>10.77.20.1/24</code></td>
+<td data-label="Fixed lab systems">Domain controller <code>10.77.20.10</code>, web PC <code>10.77.20.20</code>, Ubuntu <code>10.77.20.30</code></td>
+</tr>
+<tr class="even">
+<td data-label="Example network">Sensor · VLAN 30</td>
+<td data-label="pfSense gateway"><code>10.77.30.1/24</code></td>
+<td data-label="Fixed lab systems">Suricata management interface <code>10.77.30.10</code></td>
+</tr>
+<tr class="odd">
+<td data-label="Example network">Monitoring · VLAN 40</td>
+<td data-label="pfSense gateway"><code>10.77.40.1/24</code></td>
+<td data-label="Fixed lab systems">Wazuh host <code>10.77.40.10</code></td>
+</tr>
+</tbody>
+</table>
+</div><p>In <strong>Services → DHCP Server</strong>, enable a pool only where needed. For the example office network, use <code>10.77.20.100</code> through <code>10.77.20.149</code>. Give domain members the domain controller’s DNS address. Keep static addresses outside the pool.</p>
+<h3 id="apply-the-minimum-inter-network-rules">Apply the minimum inter-network rules</h3>
+<p>In <strong>Firewall → Rules</strong>, select the interface where the connection enters pfSense. Add narrowly scoped passes above a logged default deny. The port examples follow the project’s Wazuh 4.x deployment.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>Destination</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Source">Enrolled hosts and sensor</td>
+<td data-label="Destination">Wazuh manager · TCP 1514</td>
+<td data-label="Purpose">Forward events.</td>
+</tr>
+<tr class="even">
+<td data-label="Source">New agents</td>
+<td data-label="Destination">Wazuh manager · TCP 1515</td>
+<td data-label="Purpose">Permit enrolment during setup.</td>
+</tr>
+<tr class="odd">
+<td data-label="Source">Approved analyst workstation</td>
+<td data-label="Destination">Wazuh dashboard · TCP 443</td>
+<td data-label="Purpose">Review alerts over HTTPS.</td>
+</tr>
+<tr class="even">
+<td data-label="Source">Approved routed test client</td>
+<td data-label="Destination">Web PC · TCP 80</td>
+<td data-label="Purpose">Check the isolated training page.</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>Verify</strong> · Check a DHCP lease, the DNS server and the default gateway. Use the pfSense firewall log to confirm the intended rule handled a new connection. Hosts on the same subnet can communicate without crossing this firewall.</p>
+<p class="refs"><em>Report references · Section 4.3.2, pp. 64–67. Figure 4.19, p. 76. Figure 4.11, p. 70.</em></p>
+<p class="refs">Further reading · <a href="https://docs.netgate.com/pfsense/en/latest/firewall/rule-methodology.html" target="_blank" rel="noopener noreferrer">Interface rules</a> · <a href="https://docs.netgate.com/pfsense/en/latest/services/dhcp/ipv4.html" target="_blank" rel="noopener noreferrer">DHCP</a> · <a href="https://documentation.wazuh.com/4.7/getting-started/architecture.html" target="_blank" rel="noopener noreferrer">Wazuh 4.7 ports</a></p>
+<h2 id="windows-and-ubuntu-endpoints">Windows and Ubuntu endpoints</h2>
+<p>The office network contained a Windows Server 2019 domain controller, two Windows 10 desktops and an Ubuntu endpoint. Table 3.2 lists Ubuntu 22.04.3 LTS for that endpoint. The examples use the private lab name <code>ad.example.test</code>.</p>
+<h3 id="active-directory-and-windows-clients">Active Directory and Windows clients</h3>
+<ol type="1">
+<li>Assign the server its static address on VLAN 20. In <strong>Server Manager → Add Roles and Features</strong>, install Active Directory Domain Services and the management tools.</li>
+<li>Select <strong>Promote this server to a domain controller</strong>. For a fresh lab, create a forest, enable DNS and store a unique Directory Services Restore Mode password privately. Restart and verify domain DNS.</li>
+<li>Create standard lab users. Give the desktops unique names, point their DNS settings to the controller and join both to the lab domain. Restart each desktop and sign in with a test account.</li>
+<li>On each joined desktop, run these PowerShell checks. Expect a DNS service record for the controller and <code>True</code> for the secure channel.</li>
+</ol>
+<pre class="powershell"><code>Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.ad.example.test
+Test-ComputerSecureChannel</code></pre>
+<h3 id="pc2--web-service">PC2 · Web service</h3>
+<p>The report spells the web package “XAMMP”. This guide interprets it as XAMPP. I used a static HTML page on the second Windows PC to make a network event easy to observe.</p>
+<ol type="1">
+<li>In the XAMPP Control Panel, start Apache. Keep the service inside the lab and restrict the Windows firewall to the approved client.</li>
+<li>Create <code>cyberarena-check.html</code> in Apache’s document root, typically <code>C:\xampp\htdocs</code>. Put a short test message in the file. Keep unrelated services stopped.</li>
+<li>Open the page locally, then from the permitted routed client at <code>http://10.77.20.20/cyberarena-check.html</code>. Verify a successful entry in the Apache access log.</li>
+</ol>
+<h3 id="pc3--ubuntu-and-ssh">PC3 · Ubuntu and SSH</h3>
+<p>Install OpenSSH Server on the Ubuntu lab endpoint. Restrict access to the authorised administration path and use a dedicated test account. Validate the configuration before starting the service. A normal approved sign-in should produce an entry in the journal.</p>
+<pre class="bash"><code>sudo apt install openssh-server
+sudo sshd -t
+sudo systemctl enable --now ssh.service
+sudo journalctl -u ssh.service -n 10 --no-pager</code></pre>
+<p class="refs"><em>Report references · Table 3.2, pp. 42–43. Figures 4.15–4.17 and Section 4.4, pp. 73–77.</em></p>
+<p class="refs">Further reading · <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-" target="_blank" rel="noopener noreferrer">Microsoft AD DS</a> · <a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/join-computer-to-domain" target="_blank" rel="noopener noreferrer">Domain join</a> · <a href="https://www.apachefriends.org/faq_windows.html" target="_blank" rel="noopener noreferrer">XAMPP</a> · <a href="https://documentation.ubuntu.com/server/how-to/security/openssh-server/" target="_blank" rel="noopener noreferrer">Ubuntu OpenSSH</a></p>
+<h2 id="docker-and-wazuh">Docker and Wazuh</h2>
+<p>Figure 4.11 shows a single-node Wazuh 4.7.4 deployment on an Ubuntu VM. Docker ran three services. The manager analysed events, the indexer stored searchable alerts, and the dashboard gave students a way to investigate them.</p>
+<h3 id="start-the-monitoring-stack">Start the monitoring stack</h3>
+<ol type="1">
+<li>Place the Ubuntu VM on VLAN 40. Install Docker Engine and the Compose plugin from the official packages. Check <code>docker compose version</code> and <code>sysctl vm.max_map_count</code>. The Wazuh 4.7 guide specifies a map count of at least <code>262144</code>.</li>
+<li>Obtain the official Wazuh Docker files for your chosen release. Use its <code>single-node</code> directory and matching image versions. Set unique credentials through the release’s credential workflow. Store secrets and private keys outside the public repository.</li>
+<li>Review the ports published by Compose. Limit access to the lab’s approved sources. Restrict the manager API and indexer to the services or administrative hosts that require them.</li>
+<li>On a fresh 4.x stack, validate Compose and generate certificates once. Preserve existing certificates when restarting a deployment. Start the stack and inspect its services.</li>
+</ol>
+<pre class="bash"><code>docker compose config --quiet
+docker compose -f generate-indexer-certs.yml run --rm generator
+docker compose up -d
+docker compose ps</code></pre>
+<p><strong>Verify</strong> · Check that the manager, indexer and dashboard remain running. From the analyst workstation, sign in over HTTPS, verify the certificate and confirm that the dashboard can query the manager. Check <code>docker compose logs --tail=50</code> locally if a service keeps restarting.</p>
+<h3 id="enrol-the-wazuh-agents">Enrol the Wazuh agents</h3>
+<ol type="1">
+<li>From the dashboard’s agent deployment page, select each endpoint’s operating system and architecture. Supply the manager address and a distinct agent name. Use the generated installation instructions privately on the matching machine.</li>
+<li>Enrol the domain controller, both Windows desktops, the Ubuntu endpoint and the Suricata VM. These are the defensive hosts for this walkthrough. Check that Windows Security events and the Ubuntu SSH authentication source are collected.</li>
+<li>On Windows, start the Wazuh agent in <strong>Services</strong> and check its status in PowerShell. On Ubuntu, use the commands below. In the dashboard, verify the last connection time and a recent event for each host.</li>
+</ol>
+<pre class="powershell"><code>Get-Service -DisplayName '*Wazuh*'</code></pre>
+<pre class="bash"><code>sudo systemctl enable --now wazuh-agent
+sudo systemctl is-active wazuh-agent</code></pre>
+<blockquote>
+<p>Figure 4.16 shows six agent records, three active and three disconnected. Track enrolment, live connectivity and actual event delivery separately.</p>
+</blockquote>
+<p class="refs"><em>Report references · Figures 4.10–4.11, p. 70. Sections 4.3.5–4.3.6 and Figure 4.16, pp. 71–75.</em></p>
+<p class="refs">Further reading · <a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener noreferrer">Docker on Ubuntu</a> · <a href="https://documentation.wazuh.com/4.7/deployment-options/docker/docker-installation.html" target="_blank" rel="noopener noreferrer">Host settings</a> · <a href="https://documentation.wazuh.com/4.7/deployment-options/docker/wazuh-container.html" target="_blank" rel="noopener noreferrer">Single-node stack</a> · <a href="https://documentation.wazuh.com/4.7/installation-guide/wazuh-agent/index.html" target="_blank" rel="noopener noreferrer">Agent packages</a></p>
+<h2 id="suricata-and-wazuh-integration">Suricata and Wazuh integration</h2>
+<p>Suricata inspected network packets on a dedicated Ubuntu VM. The Wazuh agent on that VM read the resulting events and sent them to the manager. This is a separate path from the office computers’ own event logs.</p>
+<h3 id="give-the-sensor-a-traffic-feed">Give the sensor a traffic feed</h3>
+<ol type="1">
+<li>Figure 3.2 proposes a SPAN feed. Configure a supported mirror of the office traffic to a dedicated sensor capture interface. On a distributed switch with port mirroring, select the monitored virtual ports as sources and the sensor capture port as the destination. Include both directions.</li>
+<li>Keep management and agent communication on VLAN 30. If the switch lacks mirroring, use a supported lab tap or a saved packet capture to check the sensor offline. Figure 4.8 alone cannot establish how much traffic reached the sensor.</li>
+<li>Install Suricata and its rule updater from the official Ubuntu packages or the Open Information Security Foundation’s stable repository. Use <code>ip -br link</code> to identify the capture interface. The report used <code>ens33</code>. Use the name attached to your actual feed.</li>
+</ol>
+<h3 id="configure-the-sensor">Configure the sensor</h3>
+<p>Edit <code>/etc/suricata/suricata.yaml</code>. Include <code>10.77.20.0/24</code> in <code>HOME_NET</code>. Set <code>interface</code> under <code>af-packet</code> to the capture adapter. Enable <code>eve-log</code> file output for alerts and flows. Update the rules and validate the file before starting the service.</p>
+<pre class="bash"><code>sudo suricata-update
+sudo suricata -T -c /etc/suricata/suricata.yaml
+sudo systemctl enable suricata
+sudo systemctl restart suricata
+sudo systemctl is-active suricata</code></pre>
+<h3 id="connect-eve-to-the-sensors-wazuh-agent">Connect EVE to the sensor’s Wazuh agent</h3>
+<p>Figure 4.14 shows <code>syslog</code> for both the kernel log and the EVE file. Wazuh’s 4.7 integration guide uses <code>json</code> for EVE. Keep the kernel entry separate. Add or update one EVE entry inside <code>&lt;ossec_config&gt;</code> in the sensor’s <code>/var/ossec/etc/ossec.conf</code>.</p>
+<pre class="xml"><code>&lt;localfile&gt;
+  &lt;log_format&gt;json&lt;/log_format&gt;
+  &lt;location&gt;/var/log/suricata/eve.json&lt;/location&gt;
+&lt;/localfile&gt;</code></pre>
+<p>Back up the file first. Check access to the EVE file, validate the agent configuration and restart the agent after a clean test.</p>
+<pre class="bash"><code>sudo ls -l /var/log/suricata/eve.json
+sudo /var/ossec/bin/wazuh-logcollector -t
+sudo systemctl restart wazuh-agent</code></pre>
+<p><strong>Verify</strong> · Look for an event from the monitored office network. A running service or a local sensor event alone cannot establish that the mirrored path works.</p>
+<p class="refs"><em>Report references · Figure 3.2, p. 46. Figure 4.8, p. 67. Figures 4.12–4.14, pp. 71–72.</em></p>
+<p class="refs">Further reading · <a href="https://docs.suricata.io/en/latest/quickstart.html" target="_blank" rel="noopener noreferrer">Suricata setup</a> · <a href="https://knowledge.broadcom.com/external/article/304453/identifying-virtual-machines-attempting.html" target="_blank" rel="noopener noreferrer">ESXi traffic visibility</a> · <a href="https://documentation.wazuh.com/4.7/proof-of-concept-guide/integrate-network-ids-suricata.html" target="_blank" rel="noopener noreferrer">Wazuh EVE integration</a></p>
+<h2 id="network-detection-and-response">Network detection and response</h2>
+<p>In the original denial-of-service exercise, Windows Task Manager showed a traffic spike, Wireshark showed the packets and Wazuh raised an alert. The student enabled a pfSense rule and observed the traffic return to its normal rate.</p>
+<h3 id="check-monitoring-with-a-harmless-page-request">Check monitoring with a harmless page request</h3>
+<p>This walkthrough uses the lab page on PC2. It exercises alert delivery and firewall enforcement with one ordinary HTTP request. The results in Table 5.1 belong to the original exercise.</p>
+<ol type="1">
+<li>On the sensor, create a dedicated <code>local.rules</code> file. Choose a locally unique signature ID. Add its absolute path under the existing <code>rule-files</code> list in <code>suricata.yaml</code>, keeping the existing rule sources.</li>
+<li>Add the following signature as one line. It matches the lab page path. Confirm that <code>HOME_NET</code> includes the web PC and that the local ID is free.</li>
+</ol>
+<pre class="text"><code>alert http any any -&gt; $HOME_NET any (msg:"CyberArena page check"; flow:established,to_server; http.uri; content:"/cyberarena-check.html"; sid:1000042; rev:1;)</code></pre>
+<ol start="3" type="1">
+<li>Repeat the Suricata configuration test and restart from the previous section. Start a short Wireshark capture on PC2’s active Ethernet adapter. Load the page once from an approved client on a different routed network.</li>
+<li>Match the observations below by time, source and destination. Keep the test data in the private lab.</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Observation point</th>
+<th>Evidence to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Observation point">PC2 and Wireshark</td>
+<td data-label="Evidence to look for">Apache records the page request. Apply <code>http.request.uri contains "cyberarena-check.html"</code> in Wireshark and check the request time.</td>
+</tr>
+<tr class="even">
+<td data-label="Observation point">Suricata</td>
+<td data-label="Evidence to look for">Find <code>CyberArena page check</code> in <code>eve.json</code> with event type <code>alert</code> and the local signature ID.</td>
+</tr>
+<tr class="odd">
+<td data-label="Observation point">Wazuh 4.x</td>
+<td data-label="Evidence to look for">Filter by <code>rule.groups:suricata</code> and the sensor’s agent name. Match the signature and time.</td>
+</tr>
+<tr class="even">
+<td data-label="Observation point">Windows Task Manager</td>
+<td data-label="Evidence to look for">Compare <strong>Performance → Ethernet</strong> with Wireshark’s <strong>Statistics → I/O Graphs</strong>. One small request may be barely visible on the graph.</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="check-a-pfsense-block-and-restore-access">Check a pfSense block and restore access</h3>
+<ol type="1">
+<li>On the test client’s ingress interface, place a temporary logged <strong>Block</strong> rule above the relevant pass rule. Limit it to that client, the web PC and TCP port 80.</li>
+<li>Apply changes and open a fresh connection. Verify a matching block in the firewall log. A cached page or an existing connection can obscure the result.</li>
+<li>Disable the temporary block, apply changes and verify a fresh request succeeds. Remove the test signature and revalidate the sensor when finished.</li>
+</ol>
+<p class="refs"><em>Report references · Figures 4.17 and 4.19, pp. 75–76. Figures 5.1–5.5, pp. 81–83. The page-check signature is a new validation example.</em></p>
+<p class="refs">Further reading · <a href="https://docs.suricata.io/en/latest/rule-management/adding-your-own-rules.html" target="_blank" rel="noopener noreferrer">Local rules</a> · <a href="https://docs.suricata.io/en/latest/rules/http-keywords.html" target="_blank" rel="noopener noreferrer">HTTP matching</a> · <a href="https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html" target="_blank" rel="noopener noreferrer">Wireshark filters</a> · <a href="https://docs.netgate.com/pfsense/en/latest/firewall/configure.html" target="_blank" rel="noopener noreferrer">pfSense controls</a></p>
+<h2 id="ssh-alerts-and-active-response">SSH alerts and active response</h2>
+<p>The second exercise focused on the Ubuntu endpoint. I configured the Wazuh manager to ask the agent that generated an SSH alert to apply a temporary host firewall block. The earlier network exercise used a different control on pfSense.</p>
+<h3 id="confirm-what-the-alert-means">Confirm what the alert means</h3>
+<ol type="1">
+<li>Verify the Ubuntu agent is connected. Check the SSH service journal and the authentication source collected by the agent. On a host that writes <code>/var/log/auth.log</code>, confirm the file receives current SSH events. Check for an existing collector before adding another.</li>
+<li>Use the Wazuh 4.x dashboard’s ruleset test tool or <code>/var/ossec/bin/wazuh-logtest</code> on the manager. Paste one sanitised historical log line. Verify the decoder, source address and rule match without sending any SSH attempts.</li>
+<li>Rule <code>5710</code> identifies a sign-in attempt for a nonexistent user in the 4.7 ruleset. A single such event can trigger this policy. Establish repetition from the sequence of events and their timestamps.</li>
+</ol>
+<h3 id="review-the-original-manager-configuration">Review the original manager configuration</h3>
+<p>Figure 4.22 shows these values. The example belongs inside <code>&lt;ossec_config&gt;</code> in the manager’s <code>/var/ossec/etc/ossec.conf</code>. For Docker, edit the persistent source mapped to the manager configuration and verify the running copy after applying changes.</p>
+<pre class="xml"><code>&lt;active-response&gt;
+  &lt;command&gt;firewall-drop&lt;/command&gt;
+  &lt;location&gt;local&lt;/location&gt;
+  &lt;rules_id&gt;5710&lt;/rules_id&gt;
+  &lt;timeout&gt;180&lt;/timeout&gt;
+&lt;/active-response&gt;</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Operational meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Setting"><code>firewall-drop</code></td>
+<td data-label="Operational meaning">The response uses the endpoint’s local firewall. Verify that the command exists on the relevant agent and supports a timed reversal.</td>
+</tr>
+<tr class="even">
+<td data-label="Setting"><code>local</code></td>
+<td data-label="Operational meaning">The agent that raised the event executes the command. Every qualifying agent under this manager policy may be affected.</td>
+</tr>
+<tr class="odd">
+<td data-label="Setting"><code>5710</code> and <code>180</code></td>
+<td data-label="Operational meaning">The rule ID selects the event. The timeout requests reversal after 180 seconds. It is separate from any detection time window.</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="verify-enforcement-and-recovery">Verify enforcement and recovery</h3>
+<p>Use an isolated test manager. Keep a console open, back up the settings and add trusted administration sources to the manager’s <code>white_list</code>. Inside the manager container, run <code>/var/ossec/bin/wazuh-analysisd -t</code> to check analysis settings. Resolve any errors before restarting the manager.</p>
+<p>Use the endpoint’s <code>/var/ossec/logs/active-responses.log</code> and host firewall state to check execution and reversal. The report records response rule <code>651</code>. A ruleset test checks the event match only. If the block persists, restore the saved configuration and remove only the test block from the host console.</p>
+<p class="refs"><em>Report references · Figure 4.22, p. 78. Figures 5.6–5.8, pp. 84–85. Table 5.1, pp. 85–86.</em></p>
+<p class="refs">Further reading · <a href="https://documentation.wazuh.com/4.7/user-manual/ruleset/testing.html" target="_blank" rel="noopener noreferrer">Wazuh rule testing</a> · <a href="https://documentation.wazuh.com/4.7/user-manual/reference/ossec-conf/active-response.html" target="_blank" rel="noopener noreferrer">Active response</a> · <a href="https://documentation.wazuh.com/4.7/user-manual/reference/ossec-conf/global.html" target="_blank" rel="noopener noreferrer">Trusted sources</a> · <a href="https://documentation.wazuh.com/4.7/user-manual/reference/daemons/wazuh-analysisd.html" target="_blank" rel="noopener noreferrer">Configuration test</a></p>
+<h2 id="training-tools-and-ctfd">Training tools and CTFd</h2>
+<p>I used CTFd on a DigitalOcean Droplet to provide instructions, record answers and unlock later questions. The office systems and security monitoring ran on the university server. The portal could guide an exercise independently of the lab’s network traffic.</p>
+<h3 id="configure-the-training-portal">Configure the training portal</h3>
+<ol type="1">
+<li>Provision a dedicated Linux host for CTFd. Use a cloud firewall to restrict administrative access and allow the intended participants to reach the HTTPS front end. Keep lab management interfaces private.</li>
+<li>Install Docker Engine and Compose. Obtain the official CTFd release files. Set a strong, persistent <code>SECRET_KEY</code> privately in the deployment environment. Configure persistent database and upload storage.</li>
+<li>Review the Compose port mappings. Place the portal behind an HTTPS reverse proxy with a valid certificate. The default Compose deployment requires a separate TLS setup. Start the services from the CTFd deployment directory and inspect their status.</li>
+</ol>
+<pre class="bash"><code>docker compose config --quiet
+docker compose up -d
+docker compose ps</code></pre>
+<ol start="4" type="1">
+<li>Complete the setup wizard with a private administrator account. In <strong>Admin Panel → Challenges</strong>, create two categories for the defensive exercises. Attach a sanitised guide, set a score and enter the expected answer for each question.</li>
+<li>In <strong>Requirements</strong>, select the preceding challenge and hide the next one until the prerequisite is solved. Use a student account to verify visibility, answer validation, score changes and the unlock order.</li>
+</ol>
+<h3 id="example-questions-for-a-student">Example questions for a student</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Exercise</th>
+<th>First question</th>
+<th>Follow-up evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Exercise">Network monitoring</td>
+<td data-label="First question">Which sensor signature matches the supplied event?</td>
+<td data-label="Follow-up evidence">Identify the log entry showing the firewall decision.</td>
+</tr>
+<tr class="even">
+<td data-label="Exercise">SSH monitoring</td>
+<td data-label="First question">Which endpoint reported the event?</td>
+<td data-label="Follow-up evidence">Identify the response action and its configured duration.</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="other-tools-in-the-project">Other tools in the project</h3>
+<p>The report describes Kali Linux as the exercise workstation, Nmap for service identification, LOIC for the traffic-disruption scenario and Ncrack for the SSH scenario. It also mentions Mono as a runtime. These are historical roles from the project.</p>
+<p>For a defensive classroom session, provide a sanitised capture, example alerts and a short firewall log excerpt. Students can use Wireshark and Wazuh to reconstruct the timeline and submit the evidence in CTFd. Keep answer keys and live access details private.</p>
+<p class="refs"><em>Report references · Table 3.2, pp. 42–45. Sections 3.5 and 4.3.3, pp. 46–54 and 68–69. Figures 4.23–4.24, pp. 78–79. Appendix C, pp. 100–103.</em></p>
+<p class="refs">Further reading · <a href="https://docs.ctfd.io/docs/deployment/installation/" target="_blank" rel="noopener noreferrer">CTFd installation</a> · <a href="https://docs.ctfd.io/tutorials/challenges/creating-challenges/" target="_blank" rel="noopener noreferrer">Creating challenges</a> · <a href="https://docs.ctfd.io/docs/challenges/requirements/" target="_blank" rel="noopener noreferrer">Prerequisites</a> · <a href="https://docs.digitalocean.com/products/networking/firewalls/how-to/configure-rules/" target="_blank" rel="noopener noreferrer">DigitalOcean firewall</a></p>
+<h2 id="test-results-and-tool-selection">Test results and tool selection</h2>
+<p>I used two kinds of evidence to assess the original build. Functional checks showed how the security controls behaved. Students then rated their own experience after trying all or part of an exercise.</p>
+<h3 id="four-functional-checks-from-table-51">Four functional checks from Table 5.1</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Evidence in the 2024 lab</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Check">Network detection</td>
+<td data-label="Evidence in the 2024 lab">The endpoint’s Ethernet graph rose and Wazuh displayed a possible denial-of-service alert. The report records rule <code>86601</code>.</td>
+<td data-label="Result">Pass</td>
+</tr>
+<tr class="even">
+<td data-label="Check">Network response</td>
+<td data-label="Evidence in the 2024 lab">Traffic returned to its normal range after the pfSense rule took effect.</td>
+<td data-label="Result">Pass</td>
+</tr>
+<tr class="odd">
+<td data-label="Check">SSH detection</td>
+<td data-label="Evidence in the 2024 lab">Wazuh displayed SSH authentication alerts, including rule <code>5710</code>.</td>
+<td data-label="Result">Pass</td>
+</tr>
+<tr class="even">
+<td data-label="Check">SSH response</td>
+<td data-label="Evidence in the 2024 lab">Wazuh reported a local firewall block under rule <code>651</code>.</td>
+<td data-label="Result">Pass</td>
+</tr>
+</tbody>
+</table>
+</div><p>Treat these IDs as observations from the project. Check the description and decoded event in your installed ruleset. The diagram and test results cover different parts of the system. A dashboard screenshot by itself cannot prove complete packet visibility.</p>
+<h3 id="feedback-from-14-students">Feedback from 14 students</h3>
+<p>Five respondents reported no prior cybersecurity experience. Eleven rated their overall learning experience 4 or 5 out of 5. Ten gave the same ratings for their perceived knowledge improvement. These are self-reported ratings from the post-use questionnaire.</p>
+<p>Students asked for clearer instructions and more challenging questions. I would automate resets between sessions and add role-based desktop access so each group starts from a consistent lab state.</p>
+<h3 id="products-reviewed-in-the-literature">Products reviewed in the literature</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Used in CyberArena</th>
+<th>Other products compared in Chapter 2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Function">Hypervisor</td>
+<td data-label="Used in CyberArena">VMware ESXi</td>
+<td data-label="Other products compared in Chapter 2">Oracle VM Server and Microsoft Hyper-V Server</td>
+</tr>
+<tr class="even">
+<td data-label="Function">Virtual firewall</td>
+<td data-label="Used in CyberArena">pfSense</td>
+<td data-label="Other products compared in Chapter 2">OPNsense and VyOS</td>
+</tr>
+<tr class="odd">
+<td data-label="Function">SIEM</td>
+<td data-label="Used in CyberArena">Wazuh</td>
+<td data-label="Other products compared in Chapter 2">Splunk and AlienVault OSSIM</td>
+</tr>
+<tr class="even">
+<td data-label="Function">Network monitoring</td>
+<td data-label="Used in CyberArena">Suricata</td>
+<td data-label="Other products compared in Chapter 2">Snort and Security Onion</td>
+</tr>
+</tbody>
+</table>
+</div><p>The literature review also discusses VirtualBox, VMware Workstation, public cloud platforms and a Metasploit exercise in Labtainers. Kibana, OpenVAS, Splunk Phantom and Shuffle appear in the comparison of integration options. The implementation evidence for the monitoring stack shows Wazuh Dashboard, Indexer and Manager with the Suricata sensor.</p>
+<p class="refs"><em>Report references · Tables 2.3–2.6, pp. 26–33. Table 5.1, pp. 85–86. Figures 5.9–5.11, pp. 87–89. Section 6.3, p. 92. Appendix B, pp. 98–99.</em></p>
+<h3 id="original-project">Original project</h3>
+<p>Emirul Iskandar. <em>Building an On-Premises Cyber Range Lab for DoS and Password Brute Force Vulnerability Testing</em>. Bachelor of Information Technology (Hons.) in Computer System Security, Universiti Kuala Lumpur, 2024.</p>
+
+      <div class="actions"><a class="btn primary" href="documents/CyberArena_Configuration_Guide.pdf" download><svg aria-hidden="true" focusable="false" class="ico i-doc" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L13.5 2Z"/><path d="M13 2v7h7M8 13h8M8 17h6"/></svg> Save PDF</a><a class="btn" href="index.html#architecture"><svg aria-hidden="true" focusable="false" class="ico i-network" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M12 8v4m-7 4v-4h14v4"/></svg> Lab overview</a></div>
+    </article>
+  </div>
+</main><footer class="footer">
+  <div class="wrap footerline">
+    <a href="index.html#overview" class="identity"><img src="assets/mark.svg" width="30" height="30" alt="">Emirul Iskandar</a>
+    <p>Computer System Security <span>·</span> UniKL MIIT <span>·</span> 2024</p>
+    <a href="#main" class="back">Back to top</a>
+  </div>
+</footer></body></html>
